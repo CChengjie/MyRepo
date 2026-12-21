@@ -1,0 +1,2 @@
+# Deliberately old for dependency scanner integration testing.
+requests==2.19.0
