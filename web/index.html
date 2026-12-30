@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Order Status Board</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 2rem; color: #111; background: #fff; }
+    button { padding: 0.5rem 1rem; font-size: 1rem; }
+    .badge { display: inline-block; padding: 0.25rem 0.5rem; border-radius: 4px; background: #e6f4ea; color: #137333; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Order Status Board</h1>
+    <p id="status-text" data-ui-state="pending">Current status: <span class="badge">Pending review</span></p>
+    <button id="approve" type="button" data-ui-action="approve">Approve order</button>
+  </main>
+  <script>
+    document.getElementById('approve').addEventListener('click', function () {
+      document.getElementById('status-text').innerHTML = 'Current status: <span class="badge">Approved</span>';
+      document.getElementById('approve').disabled = true;
+    });
+  </script>
+</body>
+</html>
