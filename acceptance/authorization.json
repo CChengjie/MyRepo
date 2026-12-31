@@ -1,0 +1,59 @@
+{
+  "service": "access_service.py",
+  "health": "/ready",
+  "port": 8153,
+  "scenarios": [
+    {
+      "id": "editor",
+      "steps": [
+        {
+          "id": "request0",
+          "method": "PATCH",
+          "path": "/records/9",
+          "body": {
+            "account": "user0"
+          },
+          "expect": {
+            "status": 200,
+            "body": {
+              "role": "editor"
+            }
+          }
+        }
+      ],
+      "criteria": [
+        {
+          "id": "rule0",
+          "step": "request0",
+          "final": true
+        }
+      ]
+    },
+    {
+      "id": "auditor",
+      "steps": [
+        {
+          "id": "request1",
+          "method": "PATCH",
+          "path": "/records/9",
+          "body": {
+            "account": "user1"
+          },
+          "expect": {
+            "status": 403,
+            "body": {
+              "role": "auditor"
+            }
+          }
+        }
+      ],
+      "criteria": [
+        {
+          "id": "rule1",
+          "step": "request1",
+          "final": true
+        }
+      ]
+    }
+  ]
+}
