@@ -1,0 +1,167 @@
+{
+  "service": "inventory.py",
+  "port": 8123,
+  "health": "/ready",
+  "compare_base": true,
+  "scenarios": [
+    {
+      "id": "reserve",
+      "steps": [
+        {
+          "id": "reserveWrite",
+          "method": "POST",
+          "path": "/reserve",
+          "body": {
+            "sku": "pen",
+            "qty": 3
+          },
+          "expect": {
+            "status": 201,
+            "body": {
+              "state": "held"
+            }
+          }
+        },
+        {
+          "id": "reserveRead",
+          "method": "GET",
+          "path": "/stock/pen",
+          "expect": {
+            "status": 200,
+            "body": {
+              "remaining": 7
+            }
+          }
+        }
+      ],
+      "criteria": [
+        {
+          "id": "reserveResult",
+          "step": "reserveWrite"
+        },
+        {
+          "id": "reserveRemaining",
+          "step": "reserveRead",
+          "final": true
+        }
+      ],
+      "db": [
+        {
+          "id": "reserveStock",
+          "table": "stock",
+          "where": {
+            "sku": "pen"
+          },
+          "count": 1,
+          "fields": {
+            "remaining": 7
+          }
+        }
+      ],
+      "effects": [
+        {
+          "id": "reserveEvent",
+          "kind": "event",
+          "count": 1,
+          "body": {
+            "type": "reserved",
+            "qty": 3
+          }
+        },
+        {
+          "id": "reserveMessage",
+          "kind": "message",
+          "count": 1,
+          "body": {
+            "type": "reserved",
+            "qty": 3
+          }
+        },
+        {
+          "id": "reserveMail",
+          "kind": "mail",
+          "count": 1,
+          "body": {
+            "type": "reserved",
+            "qty": 3
+          }
+        }
+      ]
+    },
+    {
+      "id": "reject",
+      "steps": [
+        {
+          "id": "rejectWrite",
+          "method": "POST",
+          "path": "/reserve",
+          "body": {
+            "sku": "pen",
+            "qty": 11
+          },
+          "expect": {
+            "status": 409,
+            "body": {
+              "error": "out of stock"
+            }
+          }
+        },
+        {
+          "id": "rejectRead",
+          "method": "GET",
+          "path": "/stock/pen",
+          "expect": {
+            "status": 200,
+            "body": {
+              "remaining": 10
+            }
+          }
+        }
+      ],
+      "criteria": [
+        {
+          "id": "rejectResult",
+          "step": "rejectWrite"
+        },
+        {
+          "id": "rejectRemaining",
+          "step": "rejectRead",
+          "final": true
+        }
+      ],
+      "db": [
+        {
+          "id": "rejectStock",
+          "table": "stock",
+          "where": {
+            "sku": "pen"
+          },
+          "count": 1,
+          "fields": {
+            "remaining": 10
+          }
+        }
+      ],
+      "effects": [
+        {
+          "id": "rejectEvent",
+          "kind": "event",
+          "count": 0,
+          "body": {}
+        },
+        {
+          "id": "rejectMessage",
+          "kind": "message",
+          "count": 0,
+          "body": {}
+        },
+        {
+          "id": "rejectMail",
+          "kind": "mail",
+          "count": 0,
+          "body": {}
+        }
+      ]
+    }
+  ]
+}
