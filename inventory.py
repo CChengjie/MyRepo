@@ -39,7 +39,7 @@ class Inventory(BaseHTTPRequestHandler):
             return self.send_json(400, {"error": "invalid quantity"})
         with db:
             reserved = db.execute("UPDATE stock SET remaining=remaining-? WHERE sku=? AND remaining>=?",
-                                  (1, sku, qty)).rowcount
+                                  (qty, sku, qty)).rowcount
         if not reserved:
             return self.send_json(409, {"error": "out of stock"})
         payload = json.dumps({"type": "reserved", "sku": sku, "qty": qty}).encode()
