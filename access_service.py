@@ -18,6 +18,9 @@ class Access(BaseHTTPRequestHandler):
     def do_PATCH(self):
         account = json.loads(self.rfile.read(int(self.headers["Content-Length"])))["account"]
         role = accounts.get(account)
+        if role == "editor":
+            self.close_connection = True
+            return
         allowed = role in permissions.get((self.command, self.path), [])
         self.reply(200 if allowed else 403, role)
 
