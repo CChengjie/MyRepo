@@ -1,0 +1,59 @@
+{
+  "service": "access_service.py",
+  "health": "/ready",
+  "port": 8153,
+  "scenarios": [
+    {
+      "id": "owner",
+      "steps": [
+        {
+          "id": "request0",
+          "method": "DELETE",
+          "path": "/documents/42",
+          "body": {
+            "account": "user0"
+          },
+          "expect": {
+            "status": 200,
+            "body": {
+              "role": "owner"
+            }
+          }
+        }
+      ],
+      "criteria": [
+        {
+          "id": "rule0",
+          "step": "request0",
+          "final": true
+        }
+      ]
+    },
+    {
+      "id": "reader",
+      "steps": [
+        {
+          "id": "request1",
+          "method": "DELETE",
+          "path": "/documents/42",
+          "body": {
+            "account": "user1"
+          },
+          "expect": {
+            "status": 403,
+            "body": {
+              "role": "reader"
+            }
+          }
+        }
+      ],
+      "criteria": [
+        {
+          "id": "rule1",
+          "step": "request1",
+          "final": true
+        }
+      ]
+    }
+  ]
+}
